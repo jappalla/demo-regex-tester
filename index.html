@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regex Tester — testscript.info</title>
+  <meta name="description" content="Tester di espressioni regolari in tempo reale con highlight dei match, gruppi, flag e libreria di pattern comuni.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Regex Tester — testscript.info">
+  <meta property="og:description" content="Tester regex in tempo reale con highlight dei match, gruppi e flag.">
+  <meta property="og:url" content="https://testscript.info/demo/regex/">
+  <meta property="og:image" content="https://testscript.info/img/cover-image_1080.jpg">
+  <link rel="canonical" href="https://testscript.info/demo/regex/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Regex Tester — testscript.info">
+  <meta name="twitter:description" content="Tester regex in tempo reale con highlight dei match, gruppi e flag.">
+  <meta name="twitter:image" content="https://testscript.info/img/cover-image_1080.jpg">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Regex Tester","description":"Tester regex interattivo con highlight match, gruppi cattura e flag.","url":"https://testscript.info/demo/regex/","programmingLanguage":"RegExp","author":{"@type":"Person","name":"Antonio Trapasso"}}
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/social.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0f172a;--surface:#1e293b;--border:rgba(255,255,255,.08);--text:#e2e8f0;--muted:#94a3b8;--accent:#10b981;--match-bg:rgba(16,185,129,.25);--match-border:#10b981;--group1:#60a5fa;--group2:#f472b6;--group3:#fbbf24}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--match-bg:rgba(16,185,129,.15)}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .topbar a{color:var(--muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:.4rem;transition:color .2s}
+    .topbar a:hover{color:var(--accent)}
+    .brand{font-weight:700;font-size:1.1rem;color:var(--text)}.brand span{color:var(--accent)}
+    .controls{display:flex;gap:.5rem;align-items:center}
+    .theme-toggle{background:transparent;border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .theme-toggle:hover{border-color:var(--accent);color:var(--text)}
+    .container{max-width:900px;margin:0 auto;padding:2rem 1rem;flex:1}
+    .regex-input{display:flex;align-items:center;gap:0;background:var(--surface);border:2px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1rem;transition:border-color .2s}
+    .regex-input:focus-within{border-color:var(--accent)}
+    .regex-slash{padding:0 .6rem;color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:600;user-select:none}
+    .regex-input input{flex:1;background:transparent;border:none;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;padding:.8rem 0;outline:none}
+    .flags{display:flex;gap:0;padding-right:.5rem}
+    .flag{padding:.4rem .6rem;font-family:'JetBrains Mono',monospace;font-size:.85rem;cursor:pointer;color:var(--muted);background:transparent;border:none;border-radius:6px;transition:all .15s;user-select:none}
+    .flag.active{color:var(--accent);background:var(--match-bg);font-weight:600}
+    .flag:hover{color:var(--text)}
+    .test-area{position:relative;margin-bottom:1rem}
+    .test-area textarea{width:100%;min-height:180px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--text);resize:vertical;outline:none;line-height:1.8}
+    .test-area textarea:focus{border-color:var(--accent)}
+    .highlight-layer{position:absolute;top:0;left:0;right:0;bottom:0;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;line-height:1.8;pointer-events:none;white-space:pre-wrap;word-wrap:break-word;overflow:hidden;border-radius:12px;color:transparent}
+    .hl{background:var(--match-bg);border-bottom:2px solid var(--match-border);border-radius:2px;color:transparent}
+    .results{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem}
+    .results h3{font-size:.9rem;font-weight:600;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+    .match-list{display:flex;flex-direction:column;gap:.5rem;max-height:300px;overflow:auto}
+    .match-item{background:var(--bg);border-radius:8px;padding:.6rem .8rem;font-family:'JetBrains Mono',monospace;font-size:.85rem;display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap}
+    .match-num{color:var(--accent);font-weight:600;min-width:2rem}
+    .match-val{color:var(--text);word-break:break-all}
+    .match-pos{color:var(--muted);font-size:.75rem}
+    .match-groups{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.2rem}
+    .match-group{padding:.15rem .5rem;border-radius:4px;font-size:.75rem}
+    .g1{background:rgba(96,165,250,.15);color:var(--group1)}.g2{background:rgba(244,114,182,.15);color:var(--group2)}.g3{background:rgba(251,191,36,.15);color:var(--group3)}
+    .stats-bar{margin-top:1rem;padding:.6rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;gap:1.5rem;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+    .stat-item{display:flex;align-items:center;gap:.3rem}
+    .stat-num{font-weight:700;color:var(--accent)}
+    .presets{margin-bottom:1.5rem}
+    .presets h4{font-size:.8rem;color:var(--muted);margin-bottom:.5rem}
+    .preset-list{display:flex;gap:.4rem;flex-wrap:wrap}
+    .preset{padding:.3rem .6rem;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:.75rem;transition:all .2s}
+    .preset:hover{border-color:var(--accent);color:var(--accent)}
+    .no-match{color:var(--muted);font-style:italic;padding:.5rem}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:1rem">
+      <a href="../" class="brand">ts<span>.</span> <small style="font-weight:400;color:var(--muted)">/ regex</small></a>
+    </div>
+    <div class="controls">
+      <button class="theme-toggle" onclick="toggleTheme()"><i class="bi bi-sun-fill" id="themeIcon"></i></button>
+      <a href="../"><i class="bi bi-arrow-left"></i> Demo Hub</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="presets">
+      <h4>Pattern comuni:</h4>
+      <div class="preset-list">
+        <button class="preset" onclick="loadPreset('email')">Email</button>
+        <button class="preset" onclick="loadPreset('url')">URL</button>
+        <button class="preset" onclick="loadPreset('phone')">Telefono IT</button>
+        <button class="preset" onclick="loadPreset('ip')">IPv4</button>
+        <button class="preset" onclick="loadPreset('date')">Data</button>
+        <button class="preset" onclick="loadPreset('hex')">Hex Color</button>
+        <button class="preset" onclick="loadPreset('password')">Password forte</button>
+      </div>
+    </div>
+
+    <div class="regex-input">
+      <span class="regex-slash">/</span>
+      <input type="text" id="pattern" placeholder="Inserisci pattern regex..." value="(\w+)@(\w+)\.(\w+)">
+      <span class="regex-slash">/</span>
+      <div class="flags">
+        <button class="flag active" data-flag="g" onclick="toggleFlag(this)">g</button>
+        <button class="flag" data-flag="i" onclick="toggleFlag(this)">i</button>
+        <button class="flag" data-flag="m" onclick="toggleFlag(this)">m</button>
+        <button class="flag" data-flag="s" onclick="toggleFlag(this)">s</button>
+      </div>
+    </div>
+
+    <div class="test-area">
+      <textarea id="testStr" spellcheck="false" placeholder="Inserisci il testo di test...">Contattaci a info@testscript.info oppure support@example.com
+Il nostro sito è https://testscript.info
+Telefono: +39 02 1234567 o 333-4567890
+IP del server: 192.168.1.100
+Data: 2025-01-15 oppure 15/01/2025
+Colori: #ec4899, #3b82f6, #22c55e
+Password valida: MyP@ss2025!</textarea>
+    </div>
+
+    <div class="results">
+      <h3><i class="bi bi-bullseye"></i> <span id="matchTitle">Match</span></h3>
+      <div id="matchList" class="match-list"></div>
+    </div>
+
+    <div class="stats-bar" id="statsBar"></div>
+  </div>
+
+  <div class="social-share" id="socialShare">
+    <a href="#" class="share-fb" title="Facebook" onclick="shareOn('facebook')"><i class="bi bi-facebook"></i></a>
+    <a href="#" class="share-x" title="X" onclick="shareOn('x')"><i class="bi bi-twitter-x"></i></a>
+    <a href="#" class="share-li" title="LinkedIn" onclick="shareOn('linkedin')"><i class="bi bi-linkedin"></i></a>
+    <a href="#" class="share-wa" title="WhatsApp" onclick="shareOn('whatsapp')"><i class="bi bi-whatsapp"></i></a>
+    <a href="#" class="share-tg" title="Telegram" onclick="shareOn('telegram')"><i class="bi bi-telegram"></i></a>
+  </div>
+
+  <script src="../shared/social.js"></script>
+  <script>
+    const patternEl = document.getElementById('pattern');
+    const testEl = document.getElementById('testStr');
+    const matchList = document.getElementById('matchList');
+    const matchTitle = document.getElementById('matchTitle');
+    const statsBar = document.getElementById('statsBar');
+
+    const presets = {
+      email: { pattern: '[\\w.-]+@[\\w.-]+\\.\\w+', text: 'mario.rossi@email.com\ninfo@testscript.info\nnon-valida@\nsupport@example.co.uk', flags: 'gi' },
+      url: { pattern: 'https?://[\\w.-]+(?:/[\\w./-]*)?', text: 'Visita https://testscript.info/app\nOppure http://example.com/page/test\nAncora https://developer.testscript.info', flags: 'gi' },
+      phone: { pattern: '(?:\\+39\\s?)?(?:\\d{2,3}[-\\s]?){2}\\d{4,7}', text: '+39 02 12345678\n333-4567890\n+39 06 98765432\nnon valido: abc', flags: 'g' },
+      ip: { pattern: '\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b', text: '192.168.1.1\n10.0.0.255\n8.8.8.8\n999.999.999.999\nnon ip: 1.2.3', flags: 'g' },
+      date: { pattern: '(\\d{4})-(\\d{2})-(\\d{2})|(\\d{2})/(\\d{2})/(\\d{4})', text: '2025-01-15\n2024-12-31\n15/01/2025\n01/06/2024\nnon data: abc-de-fg', flags: 'g' },
+      hex: { pattern: '#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\\b', text: '#ec4899\n#3b82f6\n#fff\n#22c55e\nnon hex: #xyz123', flags: 'gi' },
+      password: { pattern: '(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}', text: 'MyP@ss2025!\ndebolissima\nForte$123\nNoSpecial1\n12345678', flags: 'g' }
+    };
+
+    function loadPreset(name) {
+      const p = presets[name];
+      if (!p) return;
+      patternEl.value = p.pattern;
+      testEl.value = p.text;
+      // Set flags
+      document.querySelectorAll('.flag').forEach(f => {
+        f.classList.toggle('active', p.flags.includes(f.dataset.flag));
+      });
+      run();
+    }
+
+    function toggleFlag(el) {
+      el.classList.toggle('active');
+      run();
+    }
+
+    function getFlags() {
+      return Array.from(document.querySelectorAll('.flag.active')).map(f => f.dataset.flag).join('');
+    }
+
+    function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function run() {
+      const pattern = patternEl.value;
+      const text = testEl.value;
+      const flags = getFlags();
+      matchList.innerHTML = '';
+
+      if (!pattern) {
+        matchTitle.textContent = 'Match';
+        statsBar.innerHTML = '';
+        return;
+      }
+
+      let re;
+      try {
+        re = new RegExp(pattern, flags);
+      } catch (e) {
+        matchList.innerHTML = `<div class="no-match" style="color:#ef4444">${escHtml(e.message)}</div>`;
+        matchTitle.textContent = 'Errore pattern';
+        statsBar.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      let m;
+      const globalRe = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g');
+      while ((m = globalRe.exec(text)) !== null) {
+        matches.push({ value: m[0], index: m.index, groups: m.slice(1).filter(g => g !== undefined) });
+        if (!flags.includes('g')) break;
+      }
+
+      matchTitle.textContent = `${matches.length} match${matches.length !== 1 ? '' : ''}`;
+
+      if (matches.length === 0) {
+        matchList.innerHTML = '<div class="no-match">Nessun match trovato</div>';
+        statsBar.innerHTML = '';
+        return;
+      }
+
+      const groupColors = ['g1','g2','g3'];
+      matches.forEach((match, i) => {
+        const item = document.createElement('div');
+        item.className = 'match-item';
+        let html = `<span class="match-num">#${i+1}</span><span class="match-val">${escHtml(match.value)}</span><span class="match-pos">pos ${match.index}-${match.index + match.value.length}</span>`;
+        if (match.groups.length > 0) {
+          html += '<div class="match-groups">';
+          match.groups.forEach((g, gi) => {
+            html += `<span class="match-group ${groupColors[gi % 3]}">$${gi+1}: ${escHtml(g)}</span>`;
+          });
+          html += '</div>';
+        }
+        item.innerHTML = html;
+        matchList.appendChild(item);
+      });
+
+      // Stats
+      const uniqueMatches = new Set(matches.map(m => m.value)).size;
+      statsBar.innerHTML = `
+        <div class="stat-item"><span class="stat-num">${matches.length}</span> match totali</div>
+        <div class="stat-item"><span class="stat-num">${uniqueMatches}</span> unici</div>
+        <div class="stat-item"><span class="stat-num">${matches[0]?.groups.length || 0}</span> gruppi</div>
+        <div class="stat-item">Flag: <code style="color:var(--accent)">${flags || 'nessuno'}</code></div>
+      `;
+    }
+
+    patternEl.addEventListener('input', run);
+    testEl.addEventListener('input', run);
+    run();
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+      localStorage.setItem('demo_theme', next);
+    }
+    (() => { const s = localStorage.getItem('demo_theme'); if (s) { document.documentElement.setAttribute('data-theme', s); document.getElementById('themeIcon').className = s === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill'; }})();
+  </script>
+</body>
+</html>
